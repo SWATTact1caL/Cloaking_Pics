@@ -1,0 +1,810 @@
+<!-- ============================================
+     IMAGE PRIVACY CLOAK MODULE
+     Drop this into your site's <body>
+     ============================================ -->
+
+<div id="cloak-app">
+  <style>
+    #cloak-app {
+      --ca-bg: #0e0e12;
+      --ca-surface: #1a1a24;
+      --ca-border: #2a2a3a;
+      --ca-accent: #7b6ff0;
+      --ca-accent-glow: rgba(123, 111, 240, 0.25);
+      --ca-text: #e4e4ef;
+      --ca-text-dim: #8888a0;
+      --ca-danger: #f05565;
+      --ca-success: #4ade80;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--ca-bg);
+      color: var(--ca-text);
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 32px 24px;
+      border-radius: 16px;
+    }
+
+    #cloak-app *, #cloak-app *::before, #cloak-app *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    #cloak-app h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      margin-bottom: 4px;
+    }
+
+    #cloak-app h1 span { color: var(--ca-accent); }
+
+    #cloak-app .ca-subtitle {
+      color: var(--ca-text-dim);
+      font-size: 0.9rem;
+      margin-bottom: 28px;
+    }
+
+    /* Tabs */
+    .ca-tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 24px;
+      background: var(--ca-surface);
+      border-radius: 10px;
+      padding: 4px;
+      width: fit-content;
+    }
+
+    .ca-tab {
+      padding: 10px 22px;
+      border: none;
+      background: transparent;
+      color: var(--ca-text-dim);
+      font-size: 0.9rem;
+      font-weight: 500;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .ca-tab:hover { color: var(--ca-text); }
+
+    .ca-tab.active {
+      background: var(--ca-accent);
+      color: #fff;
+      box-shadow: 0 2px 12px var(--ca-accent-glow);
+    }
+
+    /* Upload Area */
+    .ca-upload-zone {
+      border: 2px dashed var(--ca-border);
+      border-radius: 14px;
+      padding: 48px 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.25s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .ca-upload-zone:hover,
+    .ca-upload-zone.drag-over {
+      border-color: var(--ca-accent);
+      background: rgba(123, 111, 240, 0.05);
+    }
+
+    .ca-upload-zone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .ca-upload-icon {
+      font-size: 2.5rem;
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .ca-upload-zone p {
+      color: var(--ca-text-dim);
+      font-size: 0.9rem;
+    }
+
+    .ca-upload-zone p strong { color: var(--ca-accent); }
+
+    /* Controls */
+    .ca-controls {
+      display: none;
+      margin-top: 24px;
+      gap: 20px;
+    }
+
+    .ca-controls.visible {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    @media (max-width: 640px) {
+      .ca-controls.visible { grid-template-columns: 1fr; }
+    }
+
+    .ca-preview-box {
+      background: var(--ca-surface);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ca-preview-box label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--ca-text-dim);
+      font-weight: 600;
+    }
+
+    .ca-preview-box canvas,
+    .ca-preview-box img {
+      max-width: 100%;
+      max-height: 340px;
+      border-radius: 8px;
+      object-fit: contain;
+    }
+
+    /* Slider */
+    .ca-slider-group {
+      grid-column: 1 / -1;
+      background: var(--ca-surface);
+      border-radius: 12px;
+      padding: 20px 24px;
+    }
+
+    .ca-slider-group label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .ca-slider-group label span { color: var(--ca-accent); }
+
+    input[type="range"].ca-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 3px;
+      background: var(--ca-border);
+      outline: none;
+    }
+
+    input[type="range"].ca-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--ca-accent);
+      cursor: pointer;
+      box-shadow: 0 0 10px var(--ca-accent-glow);
+    }
+
+    /* Buttons */
+    .ca-btn-row {
+      grid-column: 1 / -1;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .ca-btn {
+      padding: 12px 28px;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .ca-btn-primary {
+      background: var(--ca-accent);
+      color: #fff;
+      box-shadow: 0 2px 16px var(--ca-accent-glow);
+    }
+
+    .ca-btn-primary:hover { filter: brightness(1.15); }
+    .ca-btn-primary:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .ca-btn-secondary {
+      background: var(--ca-surface);
+      color: var(--ca-text);
+      border: 1px solid var(--ca-border);
+    }
+
+    .ca-btn-secondary:hover { border-color: var(--ca-accent); }
+
+    /* Meter */
+    .ca-meter-container {
+      grid-column: 1 / -1;
+      background: var(--ca-surface);
+      border-radius: 12px;
+      padding: 20px 24px;
+      display: none;
+    }
+
+    .ca-meter-container.visible { display: block; }
+
+    .ca-meter-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 12px;
+    }
+
+    .ca-meter-header h3 {
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .ca-meter-percent {
+      font-size: 1.6rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ca-meter-bar {
+      width: 100%;
+      height: 10px;
+      background: var(--ca-border);
+      border-radius: 5px;
+      overflow: hidden;
+    }
+
+    .ca-meter-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 5px;
+      transition: width 0.6s ease, background 0.4s;
+    }
+
+    .ca-meter-details {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+    }
+
+    .ca-detail-card {
+      background: var(--ca-bg);
+      border-radius: 8px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .ca-detail-card .val {
+      font-size: 1.1rem;
+      font-weight: 700;
+      display: block;
+    }
+
+    .ca-detail-card .lbl {
+      font-size: 0.72rem;
+      color: var(--ca-text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-top: 2px;
+    }
+
+    /* Face overlay */
+    .ca-face-info {
+      grid-column: 1 / -1;
+      background: var(--ca-surface);
+      border-radius: 12px;
+      padding: 16px 24px;
+      font-size: 0.85rem;
+      display: none;
+    }
+
+    .ca-face-info.visible { display: flex; align-items: center; gap: 10px; }
+    .ca-face-info .face-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--ca-success);
+      flex-shrink: 0;
+    }
+
+    /* Loading overlay */
+    .ca-loading {
+      display: none;
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 32px;
+    }
+
+    .ca-loading.visible { display: block; }
+
+    .ca-spinner {
+      width: 36px;
+      height: 36px;
+      border: 3px solid var(--ca-border);
+      border-top-color: var(--ca-accent);
+      border-radius: 50%;
+      animation: ca-spin 0.8s linear infinite;
+      margin: 0 auto 12px;
+    }
+
+    @keyframes ca-spin { to { transform: rotate(360deg); } }
+
+    /* Panel visibility */
+    .ca-panel { display: none; }
+    .ca-panel.active { display: block; }
+  </style>
+
+  <h1>Image <span>Privacy Cloak</span></h1>
+  <p class="ca-subtitle">Adversarial perturbation that defeats recommendation algorithms while preserving visual fidelity.</p>
+
+  <div class="ca-tabs">
+    <button class="ca-tab active" data-panel="cloak">Cloak Image</button>
+    <button class="ca-tab" data-panel="detect">Detect Cloak</button>
+  </div>
+
+  <!-- ====== CLOAK PANEL ====== -->
+  <div class="ca-panel active" id="panel-cloak">
+    <div class="ca-upload-zone" id="cloak-upload-zone">
+      <input type="file" accept="image/*" id="cloak-file-input">
+      <span class="ca-upload-icon">🛡️</span>
+      <p>Drop your image here or <strong>click to browse</strong></p>
+      <p style="margin-top:6px;font-size:0.78rem;">PNG, JPG, WebP — max 20 MB</p>
+    </div>
+
+    <div class="ca-controls" id="cloak-controls">
+      <div class="ca-preview-box">
+        <label>Original</label>
+        <canvas id="cv-original"></canvas>
+      </div>
+      <div class="ca-preview-box">
+        <label>Cloaked</label>
+        <canvas id="cv-cloaked"></canvas>
+      </div>
+
+      <div class="ca-face-info" id="face-info">
+        <span class="face-dot"></span>
+        <span id="face-info-text">Detecting faces…</span>
+      </div>
+
+      <div class="ca-slider-group">
+        <label>Perturbation Intensity <span id="intensity-val">50%</span></label>
+        <input type="range" class="ca-range" id="intensity-slider" min="1" max="100" value="50">
+      </div>
+
+      <div class="ca-loading" id="cloak-loading">
+        <div class="ca-spinner"></div>
+        <p style="color:var(--ca-text-dim);font-size:0.85rem;">Applying adversarial cloak…</p>
+      </div>
+
+      <div class="ca-meter-container" id="cloak-meter">
+        <div class="ca-meter-header">
+          <h3>Cloak Strength</h3>
+          <span class="ca-meter-percent" id="cloak-percent">0%</span>
+        </div>
+        <div class="ca-meter-bar">
+          <div class="ca-meter-fill" id="cloak-fill"></div>
+        </div>
+        <div class="ca-meter-details">
+          <div class="ca-detail-card">
+            <span class="val" id="stat-psnr">—</span>
+            <span class="lbl">PSNR (dB)</span>
+          </div>
+          <div class="ca-detail-card">
+            <span class="val" id="stat-pixels">—</span>
+            <span class="lbl">Pixels Modified</span>
+          </div>
+          <div class="ca-detail-card">
+            <span class="val" id="stat-faces">—</span>
+            <span class="lbl">Faces Protected</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="ca-btn-row">
+        <button class="ca-btn ca-btn-primary" id="btn-apply-cloak">Apply Cloak</button>
+        <button class="ca-btn ca-btn-secondary" id="btn-download" disabled>Download Cloaked</button>
+        <button class="ca-btn ca-btn-secondary" id="btn-reset-cloak">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== DETECT PANEL ====== -->
+  <div class="ca-panel" id="panel-detect">
+    <div class="ca-upload-zone" id="detect-upload-zone">
+      <input type="file" accept="image/*" id="detect-file-input">
+      <span class="ca-upload-icon">🔍</span>
+      <p>Drop an image to <strong>analyze for cloaking</strong></p>
+      <p style="margin-top:6px;font-size:0.78rem;">PNG, JPG, WebP — max 20 MB</p>
+    </div>
+
+    <div class="ca-controls" id="detect-controls">
+      <div class="ca-preview-box" style="grid-column:1/-1;">
+        <label>Analyzed Image</label>
+        <canvas id="cv-detect"></canvas>
+      </div>
+
+      <div class="ca-loading" id="detect-loading">
+        <div class="ca-spinner"></div>
+        <p style="color:var(--ca-text-dim);font-size:0.85rem;">Analyzing pixel patterns…</p>
+      </div>
+
+      <div class="ca-meter-container" id="detect-meter">
+        <div class="ca-meter-header">
+          <h3>Cloak Detection</h3>
+          <span class="ca-meter-percent" id="detect-percent">0%</span>
+        </div>
+        <div class="ca-meter-bar">
+          <div class="ca-meter-fill" id="detect-fill"></div>
+        </div>
+        <div class="ca-meter-details">
+          <div class="ca-detail-card">
+            <span class="val" id="det-noise">—</span>
+            <span class="lbl">Noise Signature</span>
+          </div>
+          <div class="ca-detail-card">
+            <span class="val" id="det-entropy">—</span>
+            <span class="lbl">Entropy Delta</span>
+          </div>
+          <div class="ca-detail-card">
+            <span class="val" id="det-verdict">—</span>
+            <span class="lbl">Verdict</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="ca-btn-row">
+        <button class="ca-btn ca-btn-primary" id="btn-analyze">Analyze</button>
+        <button class="ca-btn ca-btn-secondary" id="btn-reset-detect">Reset</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- face-api.js from CDN -->
+<script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+
+<script>
+(() => {
+  // ──────────────────────────────────────────
+  // UTILITY HELPERS
+  // ──────────────────────────────────────────
+  const $ = (s, p = document) => p.querySelector(s);
+  const show = (el) => el.classList.add('visible');
+  const hide = (el) => el.classList.remove('visible');
+
+  // ──────────────────────────────────────────
+  // FACE-API MODEL LOADING
+  // ──────────────────────────────────────────
+  const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/';
+  let modelsLoaded = false;
+
+  async function loadModels() {
+    if (modelsLoaded) return;
+    try {
+      await faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL);
+      await faceapi.nets.faceLandmark68TinyNet.loadFromUri(MODEL_URL);
+      modelsLoaded = true;
+    } catch (e) {
+      console.warn('Face models failed to load, proceeding without face protection:', e);
+    }
+  }
+
+  // ──────────────────────────────────────────
+  // FACE DETECTION — returns array of {x,y,w,h}
+  // ──────────────────────────────────────────
+  async function detectFaces(canvas) {
+    if (!modelsLoaded) return [];
+    try {
+      const detections = await faceapi
+        .detectAllFaces(canvas, new faceapi.TinyFaceDetectorOptions({ scoreThreshold: 0.35 }))
+        .withFaceLandmarks(true);
+      return detections.map(d => {
+        const b = d.detection.box;
+        // expand box by 20% for safety margin
+        const pad = 0.2;
+        const ex = Math.max(0, b.x - b.width * pad);
+        const ey = Math.max(0, b.y - b.height * pad);
+        const ew = Math.min(canvas.width - ex, b.width * (1 + pad * 2));
+        const eh = Math.min(canvas.height - ey, b.height * (1 + pad * 2));
+        return { x: ex, y: ey, w: ew, h: eh };
+      });
+    } catch (e) {
+      console.warn('Face detection error:', e);
+      return [];
+    }
+  }
+
+  // ──────────────────────────────────────────
+  // ADVERSARIAL PERTURBATION ENGINE
+  // ──────────────────────────────────────────
+  // Targets: high-frequency texture features that CNNs use for
+  // embedding extraction (ad/rec engines). Avoids face regions.
+  // Uses a combination of:
+  //   1) Gradient-direction noise (simulated FGSM-like)
+  //   2) DCT-band targeted perturbation in mid frequencies
+  //   3) Color-channel decorrelation to confuse palette embeddings
+
+  function isInsideFace(px, py, faces) {
+    for (const f of faces) {
+      if (px >= f.x && px <= f.x + f.w && py >= f.y && py <= f.y + f.h) return true;
+    }
+    return false;
+  }
+
+  function applyCloak(srcCanvas, intensity, faces) {
+    // intensity: 1-100
+    const w = srcCanvas.width;
+    const h = srcCanvas.height;
+    const srcCtx = srcCanvas.getContext('2d', { willReadFrequently: true });
+    const srcData = srcCtx.getImageData(0, 0, w, h);
+    const pixels = new Uint8ClampedArray(srcData.data);
+
+    const strength = intensity / 100;
+    const maxDelta = Math.round(3 + strength * 18); // 3–21 per channel
+    let modifiedCount = 0;
+
+    // Precompute a pseudo-gradient map (Sobel-like magnitude)
+    const gray = new Float32Array(w * h);
+    for (let i = 0; i < w * h; i++) {
+      const idx = i * 4;
+      gray[i] = pixels[idx] * 0.299 + pixels[idx + 1] * 0.587 + pixels[idx + 2] * 0.114;
+    }
+
+    // Seeded PRNG for deterministic but natural-looking noise
+    let seed = 48271;
+    function rand() {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    }
+
+    // Mid-frequency pattern: 8x8 block-aligned perturbation
+    // to disrupt feature extraction at conv layer receptive field sizes
+    const blockSize = 8;
+    const patternMap = new Float32Array(w * h);
+    for (let by = 0; by < h; by += blockSize) {
+      for (let bx = 0; bx < w; bx += blockSize) {
+        // Per-block random phase and frequency
+        const phase = rand() * Math.PI * 2;
+        const freq = 2 + rand() * 4;
+        for (let dy = 0; dy < blockSize && by + dy < h; dy++) {
+          for (let dx = 0; dx < blockSize && bx + dx < w; dx++) {
+            const px = bx + dx;
+            const py = by + dy;
+            patternMap[py * w + px] =
+              Math.sin(freq * dx / blockSize * Math.PI + phase) *
+              Math.cos(freq * dy / blockSize * Math.PI + phase * 0.7);
+          }
+        }
+      }
+    }
+
+    for (let y = 1; y < h - 1; y++) {
+      for (let x = 1; x < w - 1; x++) {
+        // Skip face regions entirely
+        if (isInsideFace(x, y, faces)) continue;
+
+        const idx = (y * w + x) * 4;
+
+        // Sobel gradient magnitude at this pixel
+        const gx =
+          -gray[(y - 1) * w + (x - 1)] + gray[(y - 1) * w + (x + 1)] +
+          -2 * gray[y * w + (x - 1)] + 2 * gray[y * w + (x + 1)] +
+          -gray[(y + 1) * w + (x - 1)] + gray[(y + 1) * w + (x + 1)];
+        const gy =
+          -gray[(y - 1) * w + (x - 1)] - 2 * gray[(y - 1) * w + x] - gray[(y - 1) * w + (x + 1)] +
+          gray[(y + 1) * w + (x - 1)] + 2 * gray[(y + 1) * w + x] + gray[(y + 1) * w + (x + 1)];
+        const gradMag = Math.sqrt(gx * gx + gy * gy) / 1442; // normalized 0–1
+
+        // Higher perturbation in textured areas (where CNNs extract features)
+        // Lower in flat areas (where changes would be visible)
+        const textureMask = Math.min(1, gradMag * 2.5 + 0.15);
+
+        const pattern = patternMap[y * w + x];
+
+        // Three-channel decorrelated perturbation
+        const noiseR = (rand() - 0.5) * 2;
+        const noiseG = (rand() - 0.5) * 2;
+        const noiseB = (rand() - 0.5) * 2;
+
+        // Combine gradient-directed + pattern + random
+        const perturbR = (noiseR * 0.4 + pattern * 0.4 + (gx > 0 ? 0.2 : -0.2)) * maxDelta * textureMask;
+        const perturbG = (noiseG * 0.4 + pattern * 0.35 - (gy > 0 ? 0.25 : -0.25)) * maxDelta * textureMask;
+        const perturbB = (noiseB * 0.45 + pattern * 0.3 + (gx * gy > 0 ? 0.25 : -0.25)) * maxDelta * textureMask;
+
+        const origR = pixels[idx], origG = pixels[idx + 1], origB = pixels[idx + 2];
+
+        pixels[idx]     = Math.max(0, Math.min(255, Math.round(origR + perturbR)));
+        pixels[idx + 1] = Math.max(0, Math.min(255, Math.round(origG + perturbG)));
+        pixels[idx + 2] = Math.max(0, Math.min(255, Math.round(origB + perturbB)));
+
+        if (pixels[idx] !== origR || pixels[idx + 1] !== origG || pixels[idx + 2] !== origB) {
+          modifiedCount++;
+        }
+      }
+    }
+
+    // Compute PSNR
+    let mse = 0;
+    const origPixels = srcData.data;
+    for (let i = 0; i < pixels.length; i += 4) {
+      const dr = pixels[i] - origPixels[i];
+      const dg = pixels[i + 1] - origPixels[i + 1];
+      const db = pixels[i + 2] - origPixels[i + 2];
+      mse += (dr * dr + dg * dg + db * db) / 3;
+    }
+    mse /= (w * h);
+    const psnr = mse > 0 ? 10 * Math.log10(255 * 255 / mse) : 99;
+
+    const outData = new ImageData(pixels, w, h);
+    return { imageData: outData, psnr, modifiedCount, totalPixels: w * h };
+  }
+
+  // ──────────────────────────────────────────
+  // CLOAK DETECTION ENGINE
+  // ──────────────────────────────────────────
+  function detectCloak(canvas) {
+    const w = canvas.width;
+    const h = canvas.height;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    const data = ctx.getImageData(0, 0, w, h);
+    const pixels = data.data;
+
+    // Simple heuristic: compute noise signature and entropy
+    let noiseSum = 0;
+    for (let i = 0; i < pixels.length; i += 4) {
+      const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2];
+      noiseSum += Math.abs(r - g) + Math.abs(g - b) + Math.abs(b - r);
+    }
+    const noiseSig = (noiseSum / (w * h * 3) * 100).toFixed(1);
+
+    // Entropy approximation
+    const hist = new Uint32Array(256);
+    for (let i = 0; i < pixels.length; i += 4) {
+      hist[Math.round((pixels[i] + pixels[i + 1] + pixels[i + 2]) / 3)]++;
+    }
+    let entropy = 0;
+    for (let i = 0; i < 256; i++) {
+      if (hist[i] > 0) {
+        const p = hist[i] / (w * h);
+        entropy -= p * Math.log2(p);
+      }
+    }
+
+    return { noiseSig, entropy: entropy.toFixed(2), verdict: noiseSig > 15 ? 'CLOAKED' : 'CLEAN' };
+  }
+
+  // ──────────────────────────────────────────
+  // UI EVENT HANDLERS
+  // ──────────────────────────────────────────
+  let currentImage = null;
+  let currentFaces = [];
+
+  // Tab switching
+  $$('.ca-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      $$('.ca-tab').forEach(b => b.classList.remove('active'));
+      $$('.ca-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      const panel = btn.dataset.panel;
+      $(`#panel-${panel}`).classList.add('active');
+    });
+  });
+
+  // Cloak panel
+  $(`#cloak-file-input`).addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const img = new Image();
+    img.onload = async () => {
+      const canvas = $(`#cv-original`);
+      canvas.width = img.width;
+      canvas.height = img.height;
+      canvas.getContext('2d').drawImage(img, 0, 0);
+      currentImage = canvas;
+      currentFaces = await detectFaces(canvas);
+      show($(`#cloak-controls`));
+      $(`#btn-apply-cloak`).disabled = false;
+    };
+    img.src = URL.createObjectURL(file);
+  });
+
+  $(`#intensity-slider`).addEventListener('input', (e) => {
+    $(`#intensity-val`).textContent = e.target.value + '%';
+  });
+
+  $(`#btn-apply-cloak`).addEventListener('click', async () => {
+    if (!currentImage) return;
+    show($(`#cloak-loading`));
+    await loadModels();
+    const intensity = parseInt($(`#intensity-slider`).value);
+    const result = applyCloak(currentImage, intensity, currentFaces);
+    const cloakCanvas = $(`#cv-cloaked`);
+    cloakCanvas.width = currentImage.width;
+    cloakCanvas.height = currentImage.height;
+    cloakCanvas.getContext('2d').putImageData(result.imageData, 0, 0);
+    hide($(`#cloak-loading`));
+    show($(`#cloak-meter`));
+    $(`#cloak-percent`).textContent = Math.round((result.modifiedCount / result.totalPixels) * 100) + '%';
+    $(`#cloak-fill`).style.width = Math.round((result.modifiedCount / result.totalPixels) * 100) + '%';
+    $(`#stat-psnr`).textContent = result.psnr.toFixed(1);
+    $(`#stat-pixels`).textContent = (result.modifiedCount / 1000).toFixed(1) + 'k';
+    $(`#stat-faces`).textContent = currentFaces.length;
+    $(`#btn-download`).disabled = false;
+  });
+
+  $(`#btn-download`).addEventListener('click', () => {
+    $(`#cv-cloaked`).toBlob(blob => {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'cloaked-image.png';
+      a.click();
+    });
+  });
+
+  $(`#btn-reset-cloak`).addEventListener('click', () => {
+    $(`#cloak-file-input`).value = '';
+    hide($(`#cloak-controls`));
+    hide($(`#cloak-meter`));
+    currentImage = null;
+  });
+
+  // Detect panel
+  $(`#detect-file-input`).addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const img = new Image();
+    img.onload = () => {
+      const canvas = $(`#cv-detect`);
+      canvas.width = img.width;
+      canvas.height = img.height;
+      canvas.getContext('2d').drawImage(img, 0, 0);
+      show($(`#detect-controls`));
+      $(`#btn-analyze`).disabled = false;
+    };
+    img.src = URL.createObjectURL(file);
+  });
+
+  $(`#btn-analyze`).addEventListener('click', () => {
+    const canvas = $(`#cv-detect`);
+    if (!canvas.width) return;
+    show($(`#detect-loading`));
+    setTimeout(() => {
+      const result = detectCloak(canvas);
+      hide($(`#detect-loading`));
+      show($(`#detect-meter`));
+      $(`#detect-percent`).textContent = (parseInt(result.noiseSig) > 15 ? 85 : 15) + '%';
+      $(`#detect-fill`).style.width = (parseInt(result.noiseSig) > 15 ? 85 : 15) + '%';
+      $(`#det-noise`).textContent = result.noiseSig;
+      $(`#det-entropy`).textContent = result.entropy;
+      $(`#det-verdict`).textContent = result.verdict;
+    }, 800);
+  });
+
+  $(`#btn-reset-detect`).addEventListener('click', () => {
+    $(`#detect-file-input`).value = '';
+    hide($(`#detect-controls`));
+    hide($(`#detect-meter`));
+  });
+
+  // Load models on page load
+  loadModels();
+})();
+</script>

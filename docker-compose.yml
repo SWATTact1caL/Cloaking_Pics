@@ -1,0 +1,70 @@
+version: '3.8'
+
+services:
+  # Frontend (Next.js)
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: privacy-cloak-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8000
+      NEXT_PUBLIC_MAX_FILE_SIZE: 20971520
+      NODE_ENV: development
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+      - /app/.next
+    depends_on:
+      - backend
+    networks:
+      - privacy-cloak
+    restart: unless-stopped
+
+  # Backend (FastAPI)
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: privacy-cloak-backend
+    ports:
+      - "8000:8000"
+    environment:
+      API_HOST: 0.0.0.0
+      API_PORT: 8000
+      DEVICE: cpu
+      ENVIRONMENT: development
+      LOG_LEVEL: INFO
+      MAX_IMAGE_SIZE: 20971520
+      CORS_ORIGINS: http://localhost:3000,http://localhost:3001
+    volumes:
+      - ./backend:/app
+    networks:
+      - privacy-cloak
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+networks:
+  privacy-cloak:
+    driver: bridge
+
+# To start:
+#   docker-compose up --build
+#
+# To stop:
+#   docker-compose down
+#
+# To view logs:
+#   docker-compose logs -f
+#
+# With GPU support (NVIDIA):
+#   Change backend device to "cuda" in environment
+#   Install nvidia-docker: https://github.com/NVIDIA/nvidia-docker
+#   Use: docker-compose run --gpus all backend
